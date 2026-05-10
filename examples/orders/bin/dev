@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# One-command boot for the demo. No JS bundler — importmap-rails serves the
+# pinned modules directly, so all we need is Puma.
+set -e
+exec bundle exec puma -C config/puma.rb

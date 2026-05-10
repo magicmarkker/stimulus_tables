@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stimulus-tables — design preview</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: #f5f6f8;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { padding: 40px 32px 64px; }
+  .page { max-width: 1100px; margin: 0 auto; }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .page-header p {
+    margin: 0 0 32px;
+    color: #6b7280;
+    font-size: 14px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 36px 0 10px;
+  }
+  .section-note {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0 0 12px;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────
+     The grid component
+     ────────────────────────────────────────────────────────────────── */
+  .st-grid {
+    --st-row-height: 44px;
+    --st-header-height: 44px;
+    --st-border: 1px solid #e5e7eb;
+    --st-border-soft: 1px solid #f1f2f4;
+    --st-row-hover-bg: #f9fafb;
+    --st-row-selected-bg: #eef2ff;
+    --st-cell-pad-x: 16px;
+    --st-font-size: 13px;
+    --st-accent: #6366f1;
+    --st-skeleton: #eef0f3;
+
+    background: white;
+    border: var(--st-border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: var(--st-font-size);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+    color: #111827;
+  }
+
+  /* Toolbar */
+  .st-grid__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: var(--st-border);
+  }
+  .st-grid__title {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .st-grid__title-count {
+    color: #9ca3af;
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .st-grid__search {
+    flex: 1;
+    max-width: 320px;
+    margin-left: auto;
+    padding: 7px 10px 7px 30px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    background: #fafbfc url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>") no-repeat 9px center;
+  }
+  .st-grid__search:focus {
+    outline: none;
+    border-color: var(--st-accent);
+    background-color: white;
+  }
+  .st-grid__btn {
+    padding: 7px 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    transition: background 80ms ease;
+  }
+  .st-grid__btn:hover { background: #f9fafb; }
+  .st-grid__btn--primary {
+    background: #111827;
+    color: white;
+    border-color: #111827;
+  }
+  .st-grid__btn--primary:hover { background: #1f2937; }
+  .st-grid__btn--icon { padding: 7px 9px; }
+
+  /* Header */
+  .st-grid__header {
+    background: #fafbfc;
+    border-bottom: var(--st-border);
+  }
+  .st-grid__header-row {
+    display: flex;
+    height: var(--st-header-height);
+  }
+  .st-grid__cell--header {
+    padding: 0 var(--st-cell-pad-x);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #6b7280;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    transition: color 80ms ease;
+  }
+  .st-grid__cell--header:hover { color: #111827; }
+  .st-grid__cell--header[aria-sort="ascending"],
+  .st-grid__cell--header[aria-sort="descending"] {
+    color: #111827;
+  }
+  .st-grid__sort-indicator {
+    color: var(--st-accent);
+    font-size: 10px;
+    line-height: 1;
+  }
+  .st-grid__resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    cursor: col-resize;
+    border-radius: 2px;
+  }
+  .st-grid__resize-handle:hover { background: var(--st-accent); }
+  .st-grid__filter-toggle {
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  .st-grid__filter-toggle:hover { background: #e5e7eb; color: #374151; }
+
+  /* Filter row */
+  .st-grid__filter-row {
+    display: flex;
+    height: 38px;
+    border-bottom: var(--st-border);
+    background: #ffffff;
+  }
+  .st-grid__cell--filter {
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+  }
+  .st-grid__filter-input,
+  .st-grid__filter-select {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 12px;
+    background: white;
+  }
+  .st-grid__filter-input:focus,
+  .st-grid__filter-select:focus {
+    outline: none;
+    border-color: var(--st-accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  }
+  .st-grid__filter-range {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+  }
+  .st-grid__filter-range .st-grid__filter-input { flex: 1; }
+
+  /* Body */
+  .st-grid__viewport {
+    max-height: 528px;
+    overflow: auto;
+  }
+  .st-grid__row {
+    display: flex;
+    height: var(--st-row-height);
+    align-items: center;
+    border-bottom: var(--st-border-soft);
+    transition: background-color 80ms ease;
+  }
+  .st-grid__row:hover { background: var(--st-row-hover-bg); }
+  .st-grid__row--selected { background: var(--st-row-selected-bg); }
+  .st-grid__row--selected:hover { background: #e0e7ff; }
+  .st-grid__row:last-child { border-bottom: 0; }
+
+  .st-grid__cell {
+    padding: 0 var(--st-cell-pad-x);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+  .st-grid__cell--number {
+    text-align: right;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+  .st-grid__cell--muted { color: #6b7280; }
+  .st-grid__cell--actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 8px;
+  }
+  .row-action-btn {
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .row-action-btn:hover { background: #e5e7eb; color: #374151; }
+
+  /* Status pills */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .status--paid    { background: #ecfdf5; color: #047857; }
+  .status--paid::before    { background: #10b981; }
+  .status--open    { background: #fffbeb; color: #b45309; }
+  .status--open::before    { background: #f59e0b; }
+  .status--draft   { background: #f3f4f6; color: #4b5563; }
+  .status--draft::before   { background: #9ca3af; }
+  .status--overdue { background: #fef2f2; color: #b91c1c; }
+  .status--overdue::before { background: #ef4444; }
+
+  /* Checkboxes */
+  .st-grid__cell--select {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .st-checkbox {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    position: relative;
+    transition: all 80ms ease;
+  }
+  .st-checkbox:hover { border-color: #9ca3af; }
+  .st-checkbox:checked {
+    background: var(--st-accent);
+    border-color: var(--st-accent);
+  }
+  .st-checkbox:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0px;
+    width: 6px;
+    height: 9px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .st-checkbox--indeterminate {
+    background: var(--st-accent);
+    border-color: var(--st-accent);
+  }
+  .st-checkbox--indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 2px; right: 2px;
+    top: calc(50% - 1px);
+    height: 2px;
+    background: white;
+    border-radius: 1px;
+  }
+
+  /* Footer */
+  .st-grid__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 16px;
+    border-top: var(--st-border);
+    font-size: 12px;
+    color: #6b7280;
+    background: #fafbfc;
+  }
+  .st-grid__pager {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .pager-btn {
+    border: 1px solid #e5e7eb;
+    background: white;
+    border-radius: 5px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1;
+  }
+  .pager-btn:hover:not(:disabled) { background: #f3f4f6; color: #111827; }
+  .pager-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Bulk action bar */
+  .st-grid__bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 11px 16px;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-size: 13px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .st-grid__bulk-count {
+    font-weight: 600;
+  }
+  .st-grid__bulk-link {
+    color: #a5b4fc;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .st-grid__bulk-link:hover { color: #c7d2fe; }
+  .st-grid__bulk-spacer { flex: 1; }
+  .st-grid__bulk-actions { display: flex; gap: 6px; }
+  .st-grid__bulk-btn {
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: white;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 80ms ease;
+  }
+  .st-grid__bulk-btn:hover { background: rgba(255,255,255,0.16); }
+  .st-grid__bulk-btn--danger {
+    background: #dc2626;
+    border-color: #dc2626;
+  }
+  .st-grid__bulk-btn--danger:hover { background: #b91c1c; }
+  .st-grid__bulk-close {
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    line-height: 1;
+  }
+  .st-grid__bulk-close:hover { color: white; }
+
+  /* Inline editor */
+  .st-grid__cell--editing {
+    padding: 0;
+    background: white;
+    box-shadow: inset 0 0 0 2px var(--st-accent);
+    border-radius: 2px;
+  }
+  .st-grid__editor {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0 var(--st-cell-pad-x);
+    font: inherit;
+    background: transparent;
+    outline: none;
+    text-align: right;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+  .st-grid__editor-hint {
+    position: absolute;
+    bottom: -22px;
+    right: 0;
+    font-size: 11px;
+    color: #6b7280;
+    background: #1f2937;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* Skeleton */
+  .skeleton-bar {
+    height: 11px;
+    background: var(--st-skeleton);
+    border-radius: 4px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .skeleton-bar--short { width: 50%; }
+  .skeleton-bar--med   { width: 70%; }
+  .skeleton-bar--long  { width: 88%; }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50%      { opacity: 1; }
+  }
+  .st-grid__row--skeleton .st-grid__cell {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Empty state */
+  .st-grid__empty {
+    padding: 56px 24px 64px;
+    text-align: center;
+  }
+  .st-grid__empty-icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 22px;
+  }
+  .st-grid__empty-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 4px;
+  }
+  .st-grid__empty-message {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 18px;
+  }
+  .st-grid__empty-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* Window-fetch error banner */
+  .st-grid__error-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #fef2f2;
+    color: #991b1b;
+    border-bottom: 1px solid #fecaca;
+    font-size: 13px;
+  }
+  .st-grid__error-banner button {
+    margin-left: auto;
+    border: 1px solid #fca5a5;
+    background: white;
+    color: #991b1b;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .st-grid__error-banner button:hover { background: #fee2e2; }
+
+  /* Column widths (must sum across header & body) */
+  .col-select  { width: 40px;  flex: 0 0 40px;  }
+  .col-id      { width: 70px;  flex: 0 0 70px;  text-align: right; padding-right: 16px; }
+  .col-name    { width: 220px; flex: 0 0 220px; }
+  .col-status  { width: 120px; flex: 0 0 120px; }
+  .col-total   { width: 130px; flex: 0 0 130px; }
+  .col-created { width: 170px; flex: 0 0 170px; }
+  .col-actions { width: 60px;  flex: 0 0 60px;  }
+
+  /* Tip box */
+  .tip {
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    color: #3730a3;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-header">
+    <h1>stimulus-tables</h1>
+    <p>Visual design preview — modern minimal aesthetic, no JS, no build. All hover/focus states are real CSS.</p>
+  </header>
+
+  <div class="tip">💡 Hover rows, focus the search box, click sortable headers — interactions you can feel are real, not mocked.</div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       1. DEFAULT STATE
+       ════════════════════════════════════════════════════════════════ -->
+  <div class="section-label">1 · Default state</div>
+  <p class="section-note">Sorted by Name ascending. Tabular-nums for the Total column.</p>
+
+  <div class="st-grid" role="grid">
+    <div class="st-grid__toolbar">
+      <span class="st-grid__title">Orders <span class="st-grid__title-count">48,312</span></span>
+      <input class="st-grid__search" type="search" placeholder="Search orders…">
+      <button class="st-grid__btn">Filter</button>
+      <button class="st-grid__btn st-grid__btn--primary">+ New order</button>
+    </div>
+
+    <div class="st-grid__header" role="rowgroup">
+      <div class="st-grid__header-row" role="row">
+        <div class="st-grid__cell st-grid__cell--header col-select" role="columnheader">
+          <input type="checkbox" class="st-checkbox">
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-id" role="columnheader">ID
+          <span class="st-grid__resize-handle"></span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-name" role="columnheader" aria-sort="ascending">
+          Name <span class="st-grid__sort-indicator">▲</span>
+          <span class="st-grid__resize-handle"></span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-status" role="columnheader">Status
+          <span class="st-grid__resize-handle"></span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-total" role="columnheader" style="justify-content: flex-end">Total
+          <span class="st-grid__resize-handle"></span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-created" role="columnheader">Created
+          <span class="st-grid__resize-handle"></span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-actions" role="columnheader"></div>
+      </div>
+    </div>
+
+    <div class="st-grid__viewport">
+      <div class="st-grid__rows" role="rowgroup">
+        <!-- Sample rows -->
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1027</div>
+          <div class="st-grid__cell col-name">Acme Corp</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$1,240.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 14:32</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1028</div>
+          <div class="st-grid__cell col-name">Aperture Science</div>
+          <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$8,420.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 11:08</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1029</div>
+          <div class="st-grid__cell col-name">Beta Industries</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$382.50</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 09:14</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1030</div>
+          <div class="st-grid__cell col-name">Cyberdyne Systems</div>
+          <div class="st-grid__cell col-status"><span class="status status--overdue">overdue</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$12,890.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 22:40</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1031</div>
+          <div class="st-grid__cell col-name">Delta Inc</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$4,120.75</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 11:55</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1032</div>
+          <div class="st-grid__cell col-name">Epsilon Co.</div>
+          <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$720.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 08:47</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1033</div>
+          <div class="st-grid__cell col-name">Gamma LLC</div>
+          <div class="st-grid__cell col-status"><span class="status status--draft">draft</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$90.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 18:02</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1034</div>
+          <div class="st-grid__cell col-name">Hooli</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$2,340.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 29, 2026 · 16:21</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1035</div>
+          <div class="st-grid__cell col-name">Initech</div>
+          <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$15.79</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 29, 2026 · 09:00</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1036</div>
+          <div class="st-grid__cell col-name">Massive Dynamic</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$98,200.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 28, 2026 · 13:11</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1037</div>
+          <div class="st-grid__cell col-name">Pied Piper</div>
+          <div class="st-grid__cell col-status"><span class="status status--draft">draft</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$0.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 28, 2026 · 10:42</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1038</div>
+          <div class="st-grid__cell col-name">Stark Industries</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$540,000.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 27, 2026 · 22:00</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1039</div>
+          <div class="st-grid__cell col-name">Tyrell Corp</div>
+          <div class="st-grid__cell col-status"><span class="status status--overdue">overdue</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$3,318.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 27, 2026 · 08:15</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1040</div>
+          <div class="st-grid__cell col-name">Wayne Enterprises</div>
+          <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$74,250.00</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 26, 2026 · 19:33</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+        <div class="st-grid__row" role="row">
+          <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+          <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1041</div>
+          <div class="st-grid__cell col-name">Weyland-Yutani</div>
+          <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+          <div class="st-grid__cell col-total st-grid__cell--number">$6,890.50</div>
+          <div class="st-grid__cell col-created st-grid__cell--muted">Apr 26, 2026 · 11:02</div>
+          <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-grid__footer">
+      <span>Showing 1–15 of 48,312 · sorted by Name ↑</span>
+      <div class="st-grid__pager">
+        <button class="pager-btn" disabled>‹</button>
+        <button class="pager-btn">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       2. SELECTION + BULK BAR
+       ════════════════════════════════════════════════════════════════ -->
+  <div class="section-label">2 · Selection mode + bulk action bar</div>
+  <p class="section-note">3 rows selected. "Select all matching" promotes the selection to the server-resolved set across the entire filter — critical for virtual scroll.</p>
+
+  <div class="st-grid" role="grid">
+    <div class="st-grid__toolbar">
+      <span class="st-grid__title">Orders <span class="st-grid__title-count">48,312</span></span>
+      <input class="st-grid__search" type="search" placeholder="Search orders…">
+      <button class="st-grid__btn">Filter</button>
+      <button class="st-grid__btn st-grid__btn--primary">+ New order</button>
+    </div>
+
+    <div class="st-grid__header" role="rowgroup">
+      <div class="st-grid__header-row" role="row">
+        <div class="st-grid__cell st-grid__cell--header col-select" role="columnheader">
+          <input type="checkbox" class="st-checkbox st-checkbox--indeterminate">
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-id" role="columnheader">ID</div>
+        <div class="st-grid__cell st-grid__cell--header col-name" role="columnheader" aria-sort="ascending">
+          Name <span class="st-grid__sort-indicator">▲</span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-status" role="columnheader">Status</div>
+        <div class="st-grid__cell st-grid__cell--header col-total" role="columnheader" style="justify-content: flex-end">Total</div>
+        <div class="st-grid__cell st-grid__cell--header col-created" role="columnheader">Created</div>
+        <div class="st-grid__cell st-grid__cell--header col-actions" role="columnheader"></div>
+      </div>
+    </div>
+
+    <div class="st-grid__rows" role="rowgroup">
+      <div class="st-grid__row st-grid__row--selected" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox" checked></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1027</div>
+        <div class="st-grid__cell col-name">Acme Corp</div>
+        <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$1,240.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 14:32</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row st-grid__row--selected" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox" checked></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1028</div>
+        <div class="st-grid__cell col-name">Aperture Science</div>
+        <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$8,420.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 11:08</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1029</div>
+        <div class="st-grid__cell col-name">Beta Industries</div>
+        <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$382.50</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 09:14</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1030</div>
+        <div class="st-grid__cell col-name">Cyberdyne Systems</div>
+        <div class="st-grid__cell col-status"><span class="status status--overdue">overdue</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$12,890.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 22:40</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row st-grid__row--selected" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox" checked></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1031</div>
+        <div class="st-grid__cell col-name">Delta Inc</div>
+        <div class="st-grid__cell col-status"><span class="status status--paid">paid</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$4,120.75</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 11:55</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1032</div>
+        <div class="st-grid__cell col-name">Epsilon Co.</div>
+        <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$720.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">Apr 30, 2026 · 08:47</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+    </div>
+
+    <div class="st-grid__bulk-bar">
+      <span class="st-grid__bulk-count">3 selected</span>
+      <a class="st-grid__bulk-link">Select all 48,312 matching filters</a>
+      <span class="st-grid__bulk-spacer"></span>
+      <div class="st-grid__bulk-actions">
+        <button class="st-grid__bulk-btn">⬇ Export CSV</button>
+        <button class="st-grid__bulk-btn">Mark as paid</button>
+        <button class="st-grid__bulk-btn st-grid__bulk-btn--danger">Delete</button>
+      </div>
+      <button class="st-grid__bulk-close" aria-label="Clear selection">✕</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       3. FILTER ROW + INLINE EDIT + LOADING SKELETON
+       ════════════════════════════════════════════════════════════════ -->
+  <div class="section-label">3 · Filter row + inline edit + loading window</div>
+  <p class="section-note">Per-column filters, a Total cell mid-edit (focus ring + keyboard hint), and a window of rows that hasn't loaded yet.</p>
+
+  <div class="st-grid" role="grid">
+    <div class="st-grid__toolbar">
+      <span class="st-grid__title">Orders <span class="st-grid__title-count">48,312</span></span>
+      <input class="st-grid__search" type="search" placeholder="Search orders…">
+      <button class="st-grid__btn" style="background: #eef2ff; color: #4f46e5; border-color: #c7d2fe;">⊟ Filters · 3</button>
+      <button class="st-grid__btn st-grid__btn--primary">+ New order</button>
+    </div>
+
+    <div class="st-grid__header" role="rowgroup">
+      <div class="st-grid__header-row" role="row">
+        <div class="st-grid__cell st-grid__cell--header col-select" role="columnheader">
+          <input type="checkbox" class="st-checkbox">
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-id" role="columnheader">ID</div>
+        <div class="st-grid__cell st-grid__cell--header col-name" role="columnheader">
+          Name
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-status" role="columnheader">Status</div>
+        <div class="st-grid__cell st-grid__cell--header col-total" role="columnheader" aria-sort="descending" style="justify-content: flex-end">
+          Total <span class="st-grid__sort-indicator">▼</span>
+        </div>
+        <div class="st-grid__cell st-grid__cell--header col-created" role="columnheader">Created</div>
+        <div class="st-grid__cell st-grid__cell--header col-actions" role="columnheader"></div>
+      </div>
+      <div class="st-grid__filter-row" role="row">
+        <div class="st-grid__cell--filter col-select"></div>
+        <div class="st-grid__cell--filter col-id"></div>
+        <div class="st-grid__cell--filter col-name"><input class="st-grid__filter-input" placeholder="contains…" value="acme"></div>
+        <div class="st-grid__cell--filter col-status">
+          <select class="st-grid__filter-select"><option>open</option></select>
+        </div>
+        <div class="st-grid__cell--filter col-total">
+          <div class="st-grid__filter-range">
+            <input class="st-grid__filter-input" placeholder="min" value="100">
+            <input class="st-grid__filter-input" placeholder="max">
+          </div>
+        </div>
+        <div class="st-grid__cell--filter col-created"><input class="st-grid__filter-input" placeholder="from… to…"></div>
+        <div class="st-grid__cell--filter col-actions"></div>
+      </div>
+    </div>
+
+    <div class="st-grid__rows" role="rowgroup">
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1056</div>
+        <div class="st-grid__cell col-name">Acme Corp</div>
+        <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$98,200.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 14:32</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1027</div>
+        <div class="st-grid__cell col-name">Acme Corp</div>
+        <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+        <!-- INLINE EDITOR -->
+        <div class="st-grid__cell col-total st-grid__cell--editing" style="position: relative;">
+          <input class="st-grid__editor" type="text" value="1240.00" autofocus>
+          <span class="st-grid__editor-hint">Enter saves · Esc cancels · Tab → next</span>
+        </div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">May 1, 2026 · 14:32</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+      <div class="st-grid__row" role="row">
+        <div class="st-grid__cell col-select"><input type="checkbox" class="st-checkbox"></div>
+        <div class="st-grid__cell col-id st-grid__cell--number st-grid__cell--muted">1019</div>
+        <div class="st-grid__cell col-name">Acme Subsidiary</div>
+        <div class="st-grid__cell col-status"><span class="status status--open">open</span></div>
+        <div class="st-grid__cell col-total st-grid__cell--number">$612.00</div>
+        <div class="st-grid__cell col-created st-grid__cell--muted">Apr 29, 2026 · 10:11</div>
+        <div class="st-grid__cell col-actions"><button class="row-action-btn">⋮</button></div>
+      </div>
+
+      <!-- Loading skeleton rows — window mid-fetch -->
+      <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+        <div class="st-grid__cell col-select"></div>
+        <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+        <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--long"></div></div>
+        <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        <div class="st-grid__cell col-total"><div class="skeleton-bar skeleton-bar--med" style="margin-left: auto;"></div></div>
+        <div class="st-grid__cell col-created"><div class="skeleton-bar skeleton-bar--long"></div></div>
+        <div class="st-grid__cell col-actions"></div>
+      </div>
+      <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+        <div class="st-grid__cell col-select"></div>
+        <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+        <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--short"></div></div>
+        <div class="st-grid__cell col-total"><div class="skeleton-bar skeleton-bar--short" style="margin-left: auto;"></div></div>
+        <div class="st-grid__cell col-created"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        <div class="st-grid__cell col-actions"></div>
+      </div>
+      <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+        <div class="st-grid__cell col-select"></div>
+        <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+        <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--long"></div></div>
+        <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        <div class="st-grid__cell col-total"><div class="skeleton-bar skeleton-bar--med" style="margin-left: auto;"></div></div>
+        <div class="st-grid__cell col-created"><div class="skeleton-bar skeleton-bar--long"></div></div>
+        <div class="st-grid__cell col-actions"></div>
+      </div>
+    </div>
+
+    <div class="st-grid__footer">
+      <span>Showing 3 of 84 matching · sorted by Total ↓</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════
+       4. ERROR + EMPTY
+       ════════════════════════════════════════════════════════════════ -->
+  <div class="section-label">4 · Window-fetch error & empty state</div>
+  <p class="section-note">Errors stay scoped to the affected window. Empty state is server-rendered content the gem doesn't own.</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+
+    <div class="st-grid" role="grid">
+      <div class="st-grid__error-banner">
+        <span>⚠</span>
+        <span>Couldn't load rows 240–320.</span>
+        <button>Retry</button>
+      </div>
+      <div class="st-grid__header" role="rowgroup">
+        <div class="st-grid__header-row" role="row">
+          <div class="st-grid__cell st-grid__cell--header col-id" role="columnheader">ID</div>
+          <div class="st-grid__cell st-grid__cell--header col-name" role="columnheader">Name</div>
+          <div class="st-grid__cell st-grid__cell--header col-status" role="columnheader">Status</div>
+        </div>
+      </div>
+      <div class="st-grid__rows" role="rowgroup">
+        <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+          <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+          <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--long"></div></div>
+          <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        </div>
+        <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+          <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+          <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--med"></div></div>
+          <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--short"></div></div>
+        </div>
+        <div class="st-grid__row st-grid__row--skeleton" role="row" aria-busy="true">
+          <div class="st-grid__cell col-id"><div class="skeleton-bar skeleton-bar--short"></div></div>
+          <div class="st-grid__cell col-name"><div class="skeleton-bar skeleton-bar--long"></div></div>
+          <div class="st-grid__cell col-status"><div class="skeleton-bar skeleton-bar--med"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-grid" role="grid">
+      <div class="st-grid__header" role="rowgroup">
+        <div class="st-grid__header-row" role="row">
+          <div class="st-grid__cell st-grid__cell--header col-id" role="columnheader">ID</div>
+          <div class="st-grid__cell st-grid__cell--header col-name" role="columnheader">Name</div>
+          <div class="st-grid__cell st-grid__cell--header col-status" role="columnheader">Status</div>
+        </div>
+      </div>
+      <div class="st-grid__empty">
+        <div class="st-grid__empty-icon">⌕</div>
+        <div class="st-grid__empty-title">No orders match your filters</div>
+        <div class="st-grid__empty-message">Try widening the date range or removing the status filter.</div>
+        <div class="st-grid__empty-actions">
+          <button class="st-grid__btn">Clear filters</button>
+          <button class="st-grid__btn st-grid__btn--primary">+ New order</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>

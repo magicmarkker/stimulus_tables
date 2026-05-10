@@ -1,0 +1,607 @@
+/* ──────────────────────────────────────────────────────────────────
+   stimulus-tables — distributable stylesheet
+   ──────────────────────────────────────────────────────────────────
+   Self-contained. No @imports, no external assets. Modern browsers.
+
+   Theme by overriding `--st-grid-*` custom properties on `.st-grid`,
+   e.g. `<div class="st-grid" style="--st-grid-accent:#10b981">`. Tokens
+   cascade inside, so multiple grids can theme independently.
+   ────────────────────────────────────────────────────────────────── */
+
+/* ── Root & theme tokens ─────────────────────────────────────────── */
+.st-grid {
+  /* Geometry */
+  --st-grid-row-height: 44px;
+  --st-grid-header-height: 44px;
+  --st-grid-cell-pad-x: 16px;
+  --st-grid-cell-pad-y: 0px;
+  --st-grid-cell-padding: var(--st-grid-cell-pad-y) var(--st-grid-cell-pad-x);
+  --st-grid-radius: 10px;
+
+  /* Borders */
+  --st-grid-border-color: #e5e7eb;
+  --st-grid-border-color-soft: #f1f2f4;
+  --st-grid-border: 1px solid var(--st-grid-border-color);
+  --st-grid-border-soft: 1px solid var(--st-grid-border-color-soft);
+
+  /* Surfaces */
+  --st-grid-bg: #ffffff;
+  --st-grid-header-bg: #fafbfc;
+  --st-grid-footer-bg: #fafbfc;
+  --st-grid-row-hover-bg: #f9fafb;
+  --st-grid-row-selected-bg: #eef2ff;
+  --st-grid-row-selected-hover-bg: #e0e7ff;
+
+  /* Text */
+  --st-grid-color: #111827;
+  --st-grid-color-muted: #6b7280;
+  --st-grid-color-subtle: #9ca3af;
+  --st-grid-font-size: 13px;
+  --st-grid-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         system-ui, sans-serif;
+  --st-grid-header-font-size: 11px;
+
+  /* Accent — sort indicator, focus rings, resize hover */
+  --st-grid-accent: #6366f1;
+  --st-grid-accent-ring: rgba(99, 102, 241, 0.1);
+
+  /* Skeleton */
+  --st-grid-skeleton-color: #eef0f3;
+
+  /* Status pills — bg / fg / dot triplets, one per semantic status. */
+  --st-grid-status-paid-bg:    #ecfdf5;
+  --st-grid-status-paid-fg:    #047857;
+  --st-grid-status-paid-dot:   #10b981;
+  --st-grid-status-open-bg:    #fffbeb;
+  --st-grid-status-open-fg:    #b45309;
+  --st-grid-status-open-dot:   #f59e0b;
+  --st-grid-status-draft-bg:   #f3f4f6;
+  --st-grid-status-draft-fg:   #4b5563;
+  --st-grid-status-draft-dot:  #9ca3af;
+  --st-grid-status-overdue-bg: #fef2f2;
+  --st-grid-status-overdue-fg: #b91c1c;
+  --st-grid-status-overdue-dot:#ef4444;
+
+  /* Shadow */
+  --st-grid-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.04);
+
+  background: var(--st-grid-bg);
+  color: var(--st-grid-color);
+  font-family: var(--st-grid-font-family);
+  font-size: var(--st-grid-font-size);
+  border: var(--st-grid-border);
+  border-radius: var(--st-grid-radius);
+  box-shadow: var(--st-grid-shadow);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Scoped box-sizing — does not leak to the host page. */
+.st-grid, .st-grid *, .st-grid *::before, .st-grid *::after { box-sizing: border-box; }
+
+/* ── Toolbar ─────────────────────────────────────────────────────── */
+.st-grid__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: var(--st-grid-border);
+}
+
+.st-grid__title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.st-grid__title-count {
+  color: var(--st-grid-color-subtle);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+/* Search box — inline SVG magnifier, no external asset. */
+.st-grid__search {
+  flex: 1;
+  max-width: 320px;
+  margin-left: auto;
+  padding: 7px 10px 7px 30px;
+  border: 1px solid var(--st-grid-border-color);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: #fafbfc url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>") no-repeat 9px center;
+}
+
+.st-grid__search:focus {
+  outline: none;
+  border-color: var(--st-grid-accent);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--st-grid-accent-ring);
+}
+
+/* ── Header ──────────────────────────────────────────────────────── */
+.st-grid__header {
+  background: var(--st-grid-header-bg);
+  border-bottom: var(--st-grid-border);
+}
+
+.st-grid__header-row {
+  display: flex;
+  height: var(--st-grid-header-height);
+}
+
+.st-grid__cell--header {
+  padding: 0 var(--st-grid-cell-pad-x);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--st-grid-color-muted);
+  font-size: var(--st-grid-header-font-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  position: relative;
+  user-select: none;
+  transition: color 80ms ease;
+}
+
+/* Sortable headers: pointer + dark-on-hover. ERB only emits the sort
+   indicator on sortable columns, so :has() scopes this cleanly. */
+.st-grid__cell--header:has(.st-grid__sort-indicator) { cursor: pointer; }
+
+.st-grid__cell--header:has(.st-grid__sort-indicator):hover,
+.st-grid__cell--header[aria-sort="ascending"],
+.st-grid__cell--header[aria-sort="descending"] {
+  color: var(--st-grid-color);
+}
+
+.st-grid__header-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-grid__sort-indicator {
+  color: var(--st-grid-accent);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* Per-column ⌕ filter toggle */
+.st-grid__filter-toggle {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--st-grid-color-subtle);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.st-grid__filter-toggle:hover {
+  background: var(--st-grid-border-color);
+  color: #374151;
+}
+
+/* Resize handle — invisible until hovered, then accent-coloured. */
+.st-grid__resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  cursor: col-resize;
+  border-radius: 2px;
+  transition: background-color 80ms ease;
+}
+
+.st-grid__resize-handle:hover { background: var(--st-grid-accent); }
+
+/* ── Rows & cells ────────────────────────────────────────────────── */
+.st-grid__row {
+  display: flex;
+  height: var(--st-grid-row-height);
+  align-items: center;
+  border-bottom: var(--st-grid-border-soft);
+  transition: background-color 80ms ease;
+}
+
+.st-grid__row:last-child { border-bottom: 0; }
+.st-grid__row:hover      { background: var(--st-grid-row-hover-bg); }
+
+.st-grid__row--selected         { background: var(--st-grid-row-selected-bg); }
+.st-grid__row--selected:hover   { background: var(--st-grid-row-selected-hover-bg); }
+
+.st-grid__cell {
+  padding: 0 var(--st-grid-cell-pad-x);
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+}
+
+/* Right-aligned, tabular numerals so digits line up vertically. */
+.st-grid__cell--number {
+  text-align: right;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.st-grid__cell--muted { color: var(--st-grid-color-muted); }
+
+/* ── Status pills ────────────────────────────────────────────────────
+   Rounded pills with a leading colour dot. Themeable via the
+   --st-grid-status-{name}-{bg|fg|dot} triplets in the root block. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.status--paid            { background: var(--st-grid-status-paid-bg);    color: var(--st-grid-status-paid-fg);    }
+.status--paid::before    { background: var(--st-grid-status-paid-dot); }
+.status--open            { background: var(--st-grid-status-open-bg);    color: var(--st-grid-status-open-fg);    }
+.status--open::before    { background: var(--st-grid-status-open-dot); }
+.status--draft           { background: var(--st-grid-status-draft-bg);   color: var(--st-grid-status-draft-fg);   }
+.status--draft::before   { background: var(--st-grid-status-draft-dot); }
+.status--overdue         { background: var(--st-grid-status-overdue-bg); color: var(--st-grid-status-overdue-fg); }
+.status--overdue::before { background: var(--st-grid-status-overdue-dot); }
+
+/* ── Skeleton / loading rows ─────────────────────────────────────────
+   Skeleton bars are placed INSIDE cells and take their own width — they
+   intentionally ignore cell padding so a --long bar can fill nearly the
+   full cell. The 1.6s pulse is a pure-CSS animation, no JS required. */
+.st-grid__row--skeleton .st-grid__cell {
+  display: flex;
+  align-items: center;
+}
+
+.skeleton-bar {
+  height: 11px;
+  background: var(--st-grid-skeleton-color);
+  border-radius: 4px;
+  animation: st-grid-pulse 1.6s ease-in-out infinite;
+}
+.skeleton-bar--short { width: 50%; }
+.skeleton-bar--med   { width: 70%; }
+.skeleton-bar--long  { width: 88%; }
+
+@keyframes st-grid-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 1; }
+}
+
+/* ── Toolbar buttons ─────────────────────────────────────────────────
+   .st-grid__btn is the neutral default; --primary is the dark CTA;
+   --icon is a square button for icon-only triggers. */
+.st-grid__btn {
+  padding: 7px 12px;
+  background: #ffffff;
+  border: 1px solid var(--st-grid-border-color);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease;
+}
+
+.st-grid__btn:hover { background: #f9fafb; }
+.st-grid__btn:focus-visible {
+  outline: none;
+  border-color: var(--st-grid-accent);
+  box-shadow: 0 0 0 3px var(--st-grid-accent-ring);
+}
+
+.st-grid__btn--primary {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+.st-grid__btn--primary:hover { background: #1f2937; }
+.st-grid__btn--icon         { padding: 7px 9px; }
+
+/* ── Filter toggle polish (hover + focus) ────────────────────────── */
+.st-grid__filter-toggle:focus-visible {
+  outline: none;
+  background: var(--st-grid-border-color);
+  color: #374151;
+  box-shadow: 0 0 0 2px var(--st-grid-accent-ring);
+}
+
+/* ── Footer + pager ──────────────────────────────────────────────────
+   Footer flexes between a status-text region (left) and an optional
+   pager (right). Pager buttons are 26px squares with a disabled state. */
+.st-grid__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 16px;
+  border-top: var(--st-grid-border);
+  background: var(--st-grid-footer-bg);
+  font-size: 12px;
+  color: var(--st-grid-color-muted);
+}
+
+.st-grid__pager {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.pager-btn {
+  border: 1px solid var(--st-grid-border-color);
+  background: #ffffff;
+  border-radius: 5px;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--st-grid-color-muted);
+  line-height: 1;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+
+.pager-btn:hover:not(:disabled) { background: #f3f4f6; color: var(--st-grid-color); }
+.pager-btn:disabled             { opacity: 0.4; cursor: default; }
+
+/* ── Bulk action bar ─────────────────────────────────────────────────
+   Sits at the bottom of the grid container. Inherits the grid's
+   border-radius via the host's overflow:hidden, so the bottom corners
+   are clipped automatically — no need to set radii here. */
+.st-grid__bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 16px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-size: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.st-grid__bulk-count   { font-weight: 600; }
+.st-grid__bulk-spacer  { flex: 1; }
+.st-grid__bulk-actions { display: flex; gap: 6px; }
+
+.st-grid__bulk-link {
+  color: #a5b4fc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.st-grid__bulk-link:hover { color: #c7d2fe; }
+
+.st-grid__bulk-btn {
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+.st-grid__bulk-btn:hover         { background: rgba(255, 255, 255, 0.16); }
+.st-grid__bulk-btn--danger       { background: #dc2626; border-color: #dc2626; }
+.st-grid__bulk-btn--danger:hover { background: #b91c1c; }
+
+.st-grid__bulk-close {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 6px;
+  line-height: 1;
+}
+.st-grid__bulk-close:hover { color: #ffffff; }
+
+/* ── Inline cell editor ──────────────────────────────────────────────
+   The editing cell drops its padding so the input can fill flush; the
+   focus ring is rendered as an inset shadow so it stays inside the
+   cell box (no layout shift). The tooltip hint floats below. */
+.st-grid__cell--editing {
+  padding: 0;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--st-grid-accent);
+  border-radius: 2px;
+}
+
+.st-grid__editor {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0 var(--st-grid-cell-pad-x);
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  outline: none;
+}
+/* Keep right-aligned tabular-nums when editing a numeric cell. */
+.st-grid__cell--number .st-grid__editor {
+  text-align: right;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.st-grid__editor-hint {
+  position: absolute;
+  bottom: -22px;
+  right: 0;
+  font-size: 11px;
+  background: #1f2937;
+  color: #ffffff;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────
+   Centered, generous vertical padding. The icon is a 44px circle. */
+.st-grid__empty { padding: 56px 24px 64px; text-align: center; }
+
+.st-grid__empty-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--st-grid-color-subtle);
+  font-size: 22px;
+}
+
+.st-grid__empty-title   { font-size: 14px; font-weight: 600; color: var(--st-grid-color); margin-bottom: 4px; }
+.st-grid__empty-message { font-size: 13px; color: var(--st-grid-color-muted); margin-bottom: 18px; }
+.st-grid__empty-actions { display: flex; gap: 8px; justify-content: center; }
+
+/* ── Window-fetch error banner ───────────────────────────────────────
+   Light-red surface above the rows region. Scoped to the failed
+   window — does not replace the whole grid. */
+.st-grid__error-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fef2f2;
+  color: #991b1b;
+  border-bottom: 1px solid #fecaca;
+  font-size: 13px;
+}
+
+.st-grid__error-banner button {
+  margin-left: auto;
+  border: 1px solid #fca5a5;
+  background: #ffffff;
+  color: #991b1b;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+.st-grid__error-banner button:hover { background: #fee2e2; }
+
+/* ── Filter row ──────────────────────────────────────────────────────
+   Sits between header row and rows region (inside the .st-grid__header
+   block in markup, but its own row). 38px tall, white surface so the
+   inputs read as a distinct band from the header tint. */
+.st-grid__filter-row {
+  display: flex;
+  height: 38px;
+  border-bottom: var(--st-grid-border);
+  background: #ffffff;
+}
+
+.st-grid__cell--filter { padding: 4px 6px; display: flex; align-items: center; }
+
+.st-grid__filter-input,
+.st-grid__filter-select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--st-grid-border-color);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: #ffffff;
+}
+.st-grid__filter-input:focus,
+.st-grid__filter-select:focus {
+  outline: none;
+  border-color: var(--st-grid-accent);
+  box-shadow: 0 0 0 3px var(--st-grid-accent-ring);
+}
+
+.st-grid__filter-range { display: flex; gap: 4px; width: 100%; }
+.st-grid__filter-range .st-grid__filter-input { flex: 1; }
+
+/* ── Custom checkbox ─────────────────────────────────────────────────
+   15px square, indigo-accent when checked. Indeterminate state is
+   opt-in via the .st-checkbox--indeterminate class (browsers don't
+   style :indeterminate consistently with appearance:none). */
+.st-checkbox {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 80ms ease, border-color 80ms ease;
+}
+.st-checkbox:hover { border-color: var(--st-grid-color-subtle); }
+.st-checkbox:focus-visible {
+  outline: none;
+  border-color: var(--st-grid-accent);
+  box-shadow: 0 0 0 3px var(--st-grid-accent-ring);
+}
+.st-checkbox:checked,
+.st-checkbox--indeterminate {
+  background: var(--st-grid-accent);
+  border-color: var(--st-grid-accent);
+}
+
+/* Checkmark — rotated bottom-right border. */
+.st-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 6px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Indeterminate dash — opt-in via class (browsers don't reliably style
+   :indeterminate when appearance is none). */
+.st-checkbox--indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: #ffffff;
+  border-radius: 1px;
+}
+
+/* ── TODO (deferred — out of v1 scope) ───────────────────────────────
+   Dark mode, print styles, RTL support, and the virtual-scroll
+   viewport / spacer / render layer (phase 3, separate stylesheet).
+   ────────────────────────────────────────────────────────────────── */

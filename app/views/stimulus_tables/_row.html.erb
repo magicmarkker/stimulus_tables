@@ -1,0 +1,42 @@
+<%# Renders a single grid row. Locals:
+      grid   — StimulusTables::Grid
+      row    — the row record
+      index  — 0-based row index in the current dataset / window
+
+    This partial is also the wire format for phase 3's virtual scroll
+    endpoint (`GET /rows?offset=&limit=`) — keep it self-contained.
+
+    Cell content is delegated to `render_cell` so the partial stays
+    declarative: components / partials / format-pipeline all funnel through
+    one helper. Editable wiring (data-controller=grid-cell-edit etc.) and
+    every other data attr come from `cell_data_attrs`. %>
+<%# Virtualized mode positions rows absolutely so the spacer drives total
+    scroll height; transform: translateY is GPU-accelerated. Non-virtualized
+    rows flow normally inside the rows rowgroup. %>
+<%= tag.div role: "row",
+            class: "st-grid__row",
+            style: (
+              if grid.virtualized?
+                "position: absolute; left: 0; right: 0; top: 0; " \
+                "transform: translateY(#{index * grid.row_height}px); " \
+                "height: #{grid.row_height}px; display: flex; align-items: center;"
+              end
+            ),
+            data: {
+              grid_row_index: index,
+              grid_row_id: grid_row_id_for(row),
+            }.compact do %>
+  <% grid.columns.each do |column| %>
+    <%= tag.div role: "gridcell",
+                class: [
+                  "st-grid__cell",
+                  "col-#{column.name}",
+                  ("st-grid__cell--editable" if column.editable?),
+                  ("st-grid__cell--number"   if column.align == :right),
+                ].compact,
+                style: ("flex: 0 0 #{column.width}px" if column.width),
+                data: cell_data_attrs(column, row) do %>
+      <%= render_cell(column, row) %>
+    <% end %>
+  <% end %>
+<% end %>

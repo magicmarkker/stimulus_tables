@@ -1,0 +1,24 @@
+source "https://rubygems.org"
+
+ruby ">= 3.1"
+
+# Rails 8 + the parts we actually use. Keep it minimal — this is a demo app.
+gem "rails", "~> 8.1"
+gem "sqlite3", ">= 2.1"
+gem "puma", ">= 6"
+
+# Asset pipeline + JS importmap (Rails 8 default stack — no JS bundler).
+gem "propshaft"
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+
+gem "bootsnap", require: false
+
+# Use stimulus-tables from the parent gem source so changes to the library
+# show up here without re-bundling.
+gem "stimulus_tables", path: "../.."
+
+group :development do
+  gem "debug", platforms: %i[mri windows]
+end

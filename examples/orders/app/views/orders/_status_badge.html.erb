@@ -1,0 +1,6 @@
+<%# Custom cell renderer for `status`. Locals: row, column, value %>
+<% status = (value || row.status).to_s %>
+<span class="st-grid__status st-grid__status--<%= status %>">
+  <span class="st-grid__status-dot" aria-hidden="true"></span>
+  <%= status.capitalize %>
+</span>

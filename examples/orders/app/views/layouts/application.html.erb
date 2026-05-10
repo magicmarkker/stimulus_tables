@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>stimulus-tables · Orders demo</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "stimulus_tables", data: { turbo_track: "reload" } %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <main class="demo-shell">
+      <% if notice %>
+        <div class="flash"><%= notice %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

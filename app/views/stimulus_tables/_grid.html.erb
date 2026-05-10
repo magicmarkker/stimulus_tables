@@ -1,0 +1,100 @@
+<%# Renders a stimulus-tables data grid. Locals:
+      grid — StimulusTables::Grid
+
+    Structure mirrors the design.md DOM map; integration specs in
+    spec/integration/grid_*_spec.rb pin each section. %>
+<%= tag.div class: "st-grid",
+            role: "grid",
+            tabindex: 0,
+            aria: { rowcount: grid.total },
+            data: {
+              controller: "grid grid-window grid-selection grid-keyboard",
+              grid_url_value: grid.url,
+              grid_total_value: grid.total,
+              grid_row_height_value: grid.row_height,
+            } do %>
+
+  <%# ── Toolbar ───────────────────────────────────────────────────── %>
+  <%= tag.div class: "st-grid__toolbar" do %>
+    <% if grid.title %>
+      <%= tag.span grid.title, class: "st-grid__title" %>
+    <% end %>
+    <%= tag.input type: "search",
+                  value: grid.search,
+                  placeholder: "Search...",
+                  class: "st-grid__search",
+                  data: { action: "input->grid#search" } %>
+  <% end %>
+
+  <%# ── Header ────────────────────────────────────────────────────── %>
+  <%= tag.div class: "st-grid__header",
+              role: "rowgroup",
+              data: { controller: "grid-header grid-resize grid-reorder" } do %>
+    <%= tag.div class: "st-grid__header-row", role: "row" do %>
+      <% grid.columns.each do |column| %>
+        <%= tag.div role: "columnheader",
+                    class: ["st-grid__cell", "st-grid__cell--header", "col-#{column.name}"],
+                    style: ("flex: 0 0 #{column.width}px" if column.width),
+                    draggable: true,
+                    data: { grid_column: column.name },
+                    aria: { sort: aria_sort_for(column, grid) }.compact do %>
+          <span class="st-grid__header-label"><%= column.header %></span>
+
+          <% if column.sortable? %>
+            <span class="st-grid__sort-indicator" aria-hidden="true">
+              <%= sort_indicator_for(column, grid) %>
+            </span>
+          <% end %>
+
+          <% if column.filterable? %>
+            <%= tag.button type: "button",
+                          class: "st-grid__filter-toggle",
+                          aria: { label: "Filter #{column.header}" } do %>⌕<% end %>
+          <% end %>
+
+          <% if column.resizable? %>
+            <span class="st-grid__resize-handle" aria-hidden="true"></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# ── Rows ──────────────────────────────────────────────────────── %>
+  <% if grid.virtualized? %>
+    <%# Virtualized: viewport + spacer + empty rows layer. The grid-window
+        controller fetches the first window from grid.url on connect and
+        positions rows with transform: translateY(...). Server-side
+        rendering for virt scroll happens via the /rows endpoint, not here. %>
+    <%= tag.div class: "st-grid__viewport",
+                style: "height: #{grid.viewport_height}px; overflow: auto;",
+                data: {
+                  grid_window_target: "viewport",
+                  action: "scroll->grid-window#onScroll",
+                } do %>
+      <%= tag.div class: "st-grid__spacer",
+                  style: "height: #{grid.total * grid.row_height}px",
+                  aria: { hidden: true },
+                  data: { grid_window_target: "spacer" } %>
+      <%= tag.div class: "st-grid__rows",
+                  role: "rowgroup",
+                  style: "position: relative;",
+                  data: { grid_window_target: "rows" } do %>
+        <%# Empty — grid-window fetches the first window on connect. %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= tag.div class: "st-grid__rows", role: "rowgroup" do %>
+      <% grid.rows.each_with_index do |row, index| %>
+        <%= render partial: "stimulus_tables/row",
+                   locals: { grid: grid, row: row, index: index } %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%# ── Footer ────────────────────────────────────────────────────── %>
+  <%= tag.div class: "st-grid__footer" do %>
+    <span><%= grid_status_text(grid) %></span>
+  <% end %>
+
+<% end %>

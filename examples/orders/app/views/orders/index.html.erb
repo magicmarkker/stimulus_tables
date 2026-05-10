@@ -1,0 +1,29 @@
+<h1>Orders</h1>
+<p class="demo-sub">
+  <%= @total %> orders ·
+  <a href="?virt=1">virtualized mode</a> ·
+  <a href="<%= orders_path %>">reset filters</a>
+</p>
+
+<% virt = params[:virt].in?(%w[1 true on]) %>
+<%# In virt mode the grid renders an empty viewport; grid-window fetches
+    windowed rows from the same URL with `?offset=...&limit=...`, which
+    the controller detects and serves as bare row HTML (no layout). %>
+<%= grid_for (virt ? [] : @orders),
+             url:     orders_path,
+             total:   @total,
+             title:   "Orders",
+             sort:    @grid_query.sort,
+             filters: @grid_query.filters,
+             search:  @grid_query.search,
+             virtualized: virt do |g| %>
+  <% configure_columns(g) %>
+<% end %>
+
+<div class="demo-bulk-actions">
+  <%= form_with url: bulk_destroy_orders_path, method: :post, local: true,
+                data: { controller: "demo-bulk", action: "submit->demo-bulk#collectIds" } do |f| %>
+    <button type="submit">Delete selected</button>
+  <% end %>
+  <span class="demo-sub">(Selection state lives in <code>grid-selection</code>; this button posts to <code>bulk_destroy</code>.)</span>
+</div>

@@ -1,0 +1,6 @@
+<%# Test fixture for grid_body_spec.rb (custom partial renderers context).
+    The partial receives row, column, and value as locals — render all three
+    so the spec can assert each is wired through correctly. %>
+<span class="test-status"
+      data-row-id="<%= row.id %>"
+      data-column="<%= column.name %>"><%= value.upcase %></span>
